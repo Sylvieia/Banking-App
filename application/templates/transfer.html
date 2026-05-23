@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Transfer Funds{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Transfer Funds</h1>
+    <p>Send money securely between accounts.</p>
+</div>
+
+<div class="transfer-layout">
+
+    <div class="transfer-form-card">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="transfer-grid">
+
+                <div class="transfer-column">
+                    <h3>Recipient Details</h3>
+
+                    <div class="form-group">
+                        {{ form.recipient_name.label(class="form-label") }}
+                        {{ form.recipient_name(class="form-control", placeholder="e.g. John Smith") }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.to_account_id.label(class="form-label") }}
+                        {{ form.to_account_id(class="form-control", placeholder="Recipient account ID") }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control", placeholder="e.g. Rent payment") }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.optional_address.label(class="form-label") }}
+                        {{ form.optional_address(class="form-control", rows=4, placeholder="Optional recipient address") }}
+                    </div>
+                </div>
+
+                <div class="transfer-column">
+                    <h3>Transfer Details</h3>
+
+                    <div class="form-group">
+                        {{ form.from_account_id.label(class="form-label") }}
+                        {{ form.from_account_id(class="form-control") }}
+                    </div>
+
+                    <div class="form-group amount-field">
+                        {{ form.amount.label(class="form-label") }}
+                        {{ form.amount(class="form-control", placeholder="0.00") }}
+                    </div>
+
+                    <div class="transfer-summary">
+                        <h3>Transfer Summary</h3>
+
+                        <div class="summary-row">
+                            <span>Transfer fee</span>
+                            <strong>0 PLN</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Estimated time</span>
+                            <strong>Today / Next business day</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Security</span>
+                            <strong>Encrypted</strong>
+                        </div>
+                    </div>
+
+                    <div class="security-note">
+                        🔒 Your transfer is protected and securely processed.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="transfer-actions">
+                {{ form.submit(class="btn-primary transfer-submit") }}
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

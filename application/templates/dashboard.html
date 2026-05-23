@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Overview of your accounts, balances and latest transfers.</p>
+        </div>
+    </div>
+
+    <div class="welcome-card">
+        <div>
+            <span>Welcome back</span>
+            <h2>{{ current_user.name }} 👋</h2>
+            <p>Here is your financial overview for today.</p>
+        </div>
+
+        <a href="{{ url_for('transfer.transfercash') }}" class="small-btn">
+            Make New Transfer
+        </a>
+    </div>
+
+    <div class="dashboard-hero">
+        <div>
+            <span class="hero-label">Available Balance</span>
+            <h2>{{ total_balance }} PLN</h2>
+            <p>Your total balance across all active accounts.</p>
+        </div>
+
+        <div class="hero-stats">
+            <div>
+                <span>Income</span>
+                <strong>+{{ incoming }} PLN</strong>
+            </div>
+
+            <div>
+                <span>Expenses</span>
+                <strong>-{{ outgoing }} PLN</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-cards">
+        <div class="dashboard-card featured">
+            <span>Total Balance</span>
+            <h2>{{ total_balance }} PLN</h2>
+            <p>Across all your accounts</p>
+        </div>
+
+        <div class="dashboard-card">
+            <span>Accounts</span>
+            <h2>{{ accounts|length }}</h2>
+            <p>Active bank accounts</p>
+        </div>
+
+        <div class="dashboard-card income">
+            <span>Incoming</span>
+            <h2>+{{ incoming }} PLN</h2>
+            <p>Completed incoming transfers</p>
+        </div>
+
+        <div class="dashboard-card expense">
+            <span>Outgoing</span>
+            <h2>-{{ outgoing }} PLN</h2>
+            <p>Completed outgoing transfers</p>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <a href="{{ url_for('transfer.transfercash') }}" class="quick-action">
+            <span>↗</span>
+            Make Transfer
+        </a>
+
+        <a href="{{ url_for('account.add_bank_account') }}" class="quick-action">
+            <span>＋</span>
+            Add Account
+        </a>
+
+        <a href="{{ url_for('transfer.transferhistory') }}" class="quick-action">
+            <span>↕</span>
+            Transfer History
+        </a>
+
+        <a href="{{ url_for('transaction.transaction_history') }}" class="quick-action">
+            <span>☰</span>
+            Transactions
+        </a>
+    </div>
+
+    <div class="dashboard-layout">
+
+        <div class="dashboard-main">
+
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Income vs Expenses</h2>
+                    <span>Monthly overview</span>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+            </section>
+
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Your Accounts</h2>
+                    <span>{{ accounts|length }} accounts</span>
+                </div>
+
+                {% if accounts %}
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Account Name</th>
+                            <th>Bank</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for account in accounts %}
+                        <tr>
+                            <td>{{ account.name }}</td>
+                            <td>#{{ account.bank_id }}</td>
+                            <td><strong>{{ account.balance }} PLN</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <div class="empty-state">No accounts found.</div>
+                {% endif %}
+            </section>
+
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Pending Transfers</h2>
+                    <span>{{ waiting_transfers|length }} pending</span>
+                </div>
+
+                {% if waiting_transfers %}
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>UUID</th>
+                            <th>Amount</th>
+                            <th>Title</th>
+                            <th>Progress</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for transfer in waiting_transfers %}
+                        <tr>
+                            <td class="uuid-cell">{{ transfer.uuid }}</td>
+                            <td>{{ transfer.amount }} PLN</td>
+                            <td>{{ transfer.title }}</td>
+                            <td>
+                                <div class="transfer-progress">
+                                    <div class="progress-step active">Pending</div>
+                                    <div class="progress-line"></div>
+                                    <div class="progress-step">Processing</div>
+                                    <div class="progress-line"></div>
+                                    <div class="progress-step">Completed</div>
+                                </div>
+                            </td>
+                            <td>{{ transfer.timestamp }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <div class="empty-state">No pending transfers.</div>
+                {% endif %}
+            </section>
+
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Recent Completed Transfers</h2>
+                    <span>{{ completed_transfers|length }} completed</span>
+                </div>
+
+                {% if completed_transfers %}
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>UUID</th>
+                            <th>Amount</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for transfer in completed_transfers %}
+                        <tr>
+                            <td class="uuid-cell">{{ transfer.uuid }}</td>
+                            <td>{{ transfer.amount }} PLN</td>
+                            <td>{{ transfer.title }}</td>
+                            <td>
+                                <span class="status-badge completed">
+                                    Completed
+                                </span>
+                            </td>
+                            <td>{{ transfer.timestamp }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <div class="empty-state">No completed transfers.</div>
+                {% endif %}
+            </section>
+
+        </div>
+
+        <aside class="dashboard-sidebar">
+
+            <section class="dashboard-section activity-panel">
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                    <span>Latest events</span>
+                </div>
+
+                <div class="activity-list">
+                    {% for transfer in completed_transfers %}
+                    <div class="activity-item">
+                        <div class="activity-icon success">✓</div>
+
+                        <div class="activity-content">
+                            <strong>Transfer completed</strong>
+                            <p>{{ transfer.title }} — {{ transfer.amount }} PLN</p>
+                        </div>
+
+                        <span class="activity-date">
+                            {{ transfer.timestamp }}
+                        </span>
+                    </div>
+                    {% endfor %}
+
+                    {% for transfer in waiting_transfers %}
+                    <div class="activity-item">
+                        <div class="activity-icon pending">⏳</div>
+
+                        <div class="activity-content">
+                            <strong>Transfer pending</strong>
+                            <p>{{ transfer.title }} — {{ transfer.amount }} PLN</p>
+                        </div>
+
+                        <span class="activity-date">
+                            {{ transfer.timestamp }}
+                        </span>
+                    </div>
+                    {% endfor %}
+
+                    {% if not completed_transfers and not waiting_transfers %}
+                    <div class="empty-state">
+                        No recent activity yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Notifications</h2>
+                    <span>System</span>
+                </div>
+
+                <div class="notification-list">
+                    <div class="notification-item info">
+                        <strong>Dashboard updated</strong>
+                        <p>Your banking dashboard is ready and synchronized.</p>
+                    </div>
+
+                    <div class="notification-item warning">
+                        <strong>Pending transfers</strong>
+                        <p>You have {{ waiting_transfers|length }} pending transfer(s).</p>
+                    </div>
+
+                    <div class="notification-item success">
+                        <strong>Completed transfers</strong>
+                        <p>You have {{ completed_transfers|length }} completed transfer(s).</p>
+                    </div>
+
+                    {% if total_balance < 100 %}
+                    <div class="notification-item danger">
+                        <strong>Low balance warning</strong>
+                        <p>Your total balance is below 100 PLN.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+        </aside>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const incomingAmount = {{ incoming|default(0)|tojson }};
+    const outgoingAmount = {{ outgoing|default(0)|tojson }};
+
+    const ctx = document.getElementById('incomeExpenseChart');
+
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Incoming', 'Outgoing'],
+                datasets: [{
+                    label: 'Amount PLN',
+                    data: [incomingAmount, outgoingAmount],
+                    borderWidth: 1,
+                    borderRadius: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e5e7eb'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#cbd5e1'
+                        },
+                        grid: {
+                            color: 'rgba(148, 163, 184, 0.12)'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            color: '#cbd5e1'
+                        },
+                        grid: {
+                            color: 'rgba(148, 163, 184, 0.12)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

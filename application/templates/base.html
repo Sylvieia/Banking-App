@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bankly{% endblock %}</title>
+
+    {% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% endblock %}
+
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+</head>
+
+<body>
+
+    {% block navbar %}
+    <header class="topbar">
+        <div class="topbar-container">
+
+            <a href="{{ url_for('account.dashboard') }}" class="brand">
+                <span class="brand-icon">B</span>
+                <span>Bankly</span>
+            </a>
+            
+            <nav class="nav-menu">
+                {% if current_user.is_authenticated %}
+                <a class="nav-link" href="{{ url_for('account.dashboard') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('account.show_user_accounts') }}">Accounts</a>
+                <a class="nav-link" href="{{ url_for('account.add_bank_account') }}">Add Account</a>
+                <a class="nav-link" href="{{ url_for('transfer.transfercash') }}">Transfer</a>
+                <a class="nav-link" href="{{ url_for('transaction.transaction_history') }}">Transactions</a>
+                <a class="nav-link" href="{{ url_for('transfer.transferhistory') }}">Transfer History</a>
+                <a class="nav-link" href="{{ url_for('transaction.atmdeposit') }}">Deposit</a>
+                <a class="nav-link" href="{{ url_for('transaction.simple_withdraw') }}">Withdraw</a>
+                {% else %}
+                <a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a>
+                <a class="nav-link nav-button" href="{{ url_for('auth.register') }}">Create Account</a>
+                {% endif %}
+            </nav>
+
+            {% if current_user.is_authenticated %}
+            <div class="user-box">
+                <div class="user-avatar">
+                    {{ current_user.name[0] }}{{ current_user.surname[0] }}
+                </div>
+
+                <div class="user-info">
+                    <span>{{ current_user.name }} {{ current_user.surname }}</span>
+                    <a href="{{ url_for('auth.logout') }}">Log out</a>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </header>
+    {% endblock %}
+
+    <main class="page-shell">
+        <div class="page-container">
+
+            <div id="flash-messages">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+            </div>
+
+            {% block content %}{% endblock %}
+
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

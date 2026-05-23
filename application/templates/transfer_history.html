@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Transfer History{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Transfer History</h1>
+    <p>Review incoming and outgoing transfers for your selected account.</p>
+    {% if incomes|length == 0 and outcomes|length == 0 %}
+    <div class="empty-state">
+        No transfers found for the selected account.
+    </div>
+{% endif %}
+</div>
+
+<div class="history-summary-grid">
+    <div class="history-summary-card">
+        <span>Incoming Records</span>
+        <strong>{{ incomes|length }}</strong>
+    </div>
+
+    <div class="history-summary-card">
+        <span>Outgoing Records</span>
+        <strong>{{ outcomes|length }}</strong>
+    </div>
+
+    <div class="history-summary-card">
+        <span>Total Incoming</span>
+        <strong>
+            {{ incomes|sum(attribute='amount') if incomes else 0 }} PLN
+        </strong>
+    </div>
+
+    <div class="history-summary-card">
+        <span>Total Outgoing</span>
+        <strong>
+            {{ outcomes|sum(attribute='amount') if outcomes else 0 }} PLN
+        </strong>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.from_account_id.label(class="form-label") }}
+            {{ form.from_account_id(class="form-control") }}
+        </div>
+
+        <div class="form-actions">
+            {{ form.submit(class="btn-primary", value="Show Transfers") }}
+        </div>
+    </form>
+</div>
+
+<div class="history-grid">
+
+    <section class="history-section">
+        <div class="section-header">
+            <h2>Incoming Transfers</h2>
+            <span>{{ incomes|length }} records</span>
+        </div>
+
+        {% if incomes %}
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>UUID</th>
+                    <th>From Account</th>
+                    <th>To Account</th>
+                    <th>Title</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for transfer in incomes %}
+                <tr>
+                    <td class="uuid-cell">{{ transfer.uuid }}</td>
+                    <td>#{{ transfer.from_account_id }}</td>
+                    <td>#{{ transfer.to_account_id }}</td>
+                    <td>{{ transfer.title }}</td>
+                    <td class="amount-positive">+{{ transfer.amount }} PLN</td>
+                    <td>{{ transfer.timestamp }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="empty-state">No incoming transfers found.</div>
+        {% endif %}
+    </section>
+
+    <section class="history-section">
+        <div class="section-header">
+            <h2>Outgoing Transfers</h2>
+            <span>{{ outcomes|length }} records</span>
+        </div>
+
+        {% if outcomes %}
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>UUID</th>
+                    <th>From Account</th>
+                    <th>To Account</th>
+                    <th>Title</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for transfer in outcomes %}
+                <tr>
+                    <td class="uuid-cell">{{ transfer.uuid }}</td>
+                    <td>#{{ transfer.from_account_id }}</td>
+                    <td>#{{ transfer.to_account_id }}</td>
+                    <td>{{ transfer.title }}</td>
+                    <td class="amount-negative">-{{ transfer.amount }} PLN</td>
+                    <td>{{ transfer.timestamp }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="empty-state">No outgoing transfers found.</div>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

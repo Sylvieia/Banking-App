@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History{% endblock %}
+
+{% block content %}
+
+<div class="page-header page-header-row">
+    <div>
+        <h1>Transaction History</h1>
+        <p>Review deposits and withdrawals for your selected account.</p>
+    </div>
+
+    <a href="{{ url_for('transaction.export_transaction_history') }}" class="btn-secondary">
+        Export CSV
+    </a>
+</div>
+
+<div class="filter-card">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.account_id.label(class="form-label") }}
+            {{ form.account_id(class="form-control") }}
+        </div>
+
+        <div class="form-actions">
+            {{ form.submit(class="btn-primary", value="View History") }}
+        </div>
+    </form>
+</div>
+
+<section class="history-section">
+    <div class="section-header">
+        <h2>Transactions</h2>
+        <span>{{ withdraws|length }} records</span>
+    </div>
+
+    {% if withdraws %}
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for transaction in withdraws %}
+            <tr>
+                <td>{{ transaction.timestamp }}</td>
+
+                {% if transaction.action == 'deposit' %}
+                    <td class="amount-positive">+{{ transaction.amount }} PLN</td>
+                    <td><span class="status-badge completed">Deposit</span></td>
+                {% else %}
+                    <td class="amount-negative">-{{ transaction.amount }} PLN</td>
+                    <td><span class="status-badge rejected">Withdraw</span></td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <div class="empty-state">
+            No transactions found for the selected account.
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}

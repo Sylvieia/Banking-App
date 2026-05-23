@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}My Accounts{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>My Accounts</h1>
+    <p>View your accounts, balances and manage account details.</p>
+</div>
+
+{% if accounts %}
+<div class="accounts-grid">
+
+    {% for account in accounts %}
+    <div class="account-card">
+
+        <div class="account-card-header">
+            <div>
+                <span class="account-label">Account</span>
+                <h3>{{ account.name }}</h3>
+            </div>
+
+            <span class="bank-badge">
+                Bank ID: {{ account.bank_id }}
+            </span>
+        </div>
+
+        <p class="account-description">
+            {{ account.description }}
+        </p>
+
+        <div class="account-balance">
+            <span>Current Balance</span>
+            <strong>{{ account.balance }} PLN</strong>
+        </div>
+
+        <div class="account-meta">
+            <span>Account ID</span>
+            <strong>#{{ account.id }}</strong>
+        </div>
+
+        <div class="account-footer">
+            <a class="small-btn" href="{{ url_for('account.edit_account', id_to_edit=account.id) }}">
+                Edit Account
+            </a>
+
+            <a class="small-btn secondary" href="{{ url_for('transfer.transfercash') }}">
+                Make Transfer
+            </a>
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>No accounts found</h3>
+    <p>You do not have any bank accounts yet.</p>
+    <a class="small-btn" href="{{ url_for('account.add_bank_account') }}">
+        Add Bank Account
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}
